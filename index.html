@@ -1,0 +1,39 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>InsideCNN · ResNet-18</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><strong><i>Inside</i>CNN</strong><nav><button data-tab="graph">网络探索</button><button data-tab="structure">网络结构</button><button data-tab="channels">全部通道</button><button data-tab="classes">分类依据</button></nav><button id="help">模型说明</button></header>
+<main>
+<section class="tools"><div id="samples"></div><button id="upload">上传图片 ↑</button><input type="file" id="file" accept="image/jpeg,image/png,image/webp" hidden>
+<div id="transport"><button id="play">▶　播放推理</button><select id="speed" aria-label="播放速度"><option>0.5×</option><option selected>1×</option><option>2×</option></select><button id="reset" title="重置">↺</button></div></section>
+<div id="status" role="status">正在加载 ResNet-18 …</div>
+<div id="views" hidden>
+<section id="graph">
+<div class="scroll"><svg id="network" role="group" aria-label="ResNet-18 网络结构"></svg></div>
+<div id="detail" hidden></div>
+<div class="key"><div>低 <i></i> 高　每列选取均方响应最高的 5 个通道，各图独立缩放</div><span>弧线表示捷径连接　·　虚线表示投影</span><label><input id="links" type="checkbox" checked> 连线</label><label><input id="flow" type="checkbox"> 流动</label></div>
+</section>
+<section id="structure" hidden>
+<div class="row archHead"><h2>ResNet-18</h2><span>主路径 17 层卷积　·　3 层捷径投影　·　1 层全连接</span><select id="weightKind" aria-label="权重类型"><option value="raw">原始权重</option><option value="fold">推理权重 · 含 BN</option></select></div>
+<div class="schemeScroll"><svg id="scheme" aria-label="ResNet-18 结构，点选卷积核查看权重"></svg></div>
+<div class="archHelp">从左往右读，点击小方格查看卷积核。每层预览首个输入与输出的权重切片，独立着色。每次卷积后接 BN，首层、块内第一次卷积与残差相加后接 ReLU。</div>
+<div class="row layerLine"><select id="layerPicker" aria-label="选择卷积层"></select><span id="layerInfo"></span></div>
+<div class="bankSplit"><div>
+<div class="row bankTop"><select id="bankAxis" aria-label="浏览维度"><option value="output">按输出通道</option><option value="input">按输入通道</option></select>
+<label>输入 <select id="inputIndex"></select></label><label>输出 <select id="outputIndex"></select></label>
+<div><button id="bankPrev" aria-label="上一页">‹</button><span id="pageLabel"></span><button id="bankNext" aria-label="下一页">›</button></div></div>
+<p id="bankHint"></p><div id="filters"></div></div>
+<aside><div class="row"><strong id="kernelTitle"></strong><span>负 <i></i> 正　<span id="weightRange"></span></span></div>
+<div id="weightGrid"></div><p id="kernelNote"></p><button id="tryKernel">看这个卷积核的滑动计算 →</button></aside></div>
+</section>
+<section id="channels"  hidden><div class="row"><h2>全部通道</h2><select id="stage" aria-label="选择网络层"></select><span id="count"></span></div><p>按通道编号排列。选择一张特征图，回到对应层查看计算。</p><div id="grid"></div></section>
+<section id="classes" hidden><div class="row"><h2>分类依据</h2><input id="search" type="search" placeholder="按英文类名、编号或已有译名筛选" aria-label="搜索类别"></div><div class="split"><div id="list"></div><div id="cam"></div></div></section>
+</div></main>
+<footer><span>ResNet-18　 /　ImageNet-1K　 ·　 1,000 类</span><span>224 × 224　 ·　 本地推理</span></footer>
+<dialog><button id="close">关闭 ×</button><h2>ResNet-18</h2><p>由 <a href="https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.resnet18.html" target="_blank" rel="noopener">TorchVision 官方 IMAGENET1K_V1 权重</a>驱动。官方 ImageNet-1K 验证集 Top-1 准确率为 69.758%，Top-5 为 89.078%。这些指标描述整体验证结果，单张图片的概率由当前推理计算。</p>
+<p>首层卷积和最大池化之后是四个阶段，每阶段两个残差块。主分支经过两次卷积，捷径分支保留输入或用 1 × 1 卷积匹配尺寸。两路相加再经过 ReLU。最后对每个通道做全局平均池化，由全连接层输出 1,000 个分数。</p>
+<p>图片只在浏览器里处理。样图用官方预处理，自选图片用浏览器缩放短边到 256 像素，再取中心 224 像素方形区域，使用 ImageNet 均值和标准差归一化。浏览器重采样与官方实现可能略有差别。分类采用原始英文标签，常见示例附有中文译名。模型无法识别类别表外的对象。</p>
+<p>图片来源　<a href="https://github.com/pytorch/hub/blob/master/images/dog.jpg">PyTorch Hub</a>、<a href="https://scikit-image.org/docs/stable/api/skimage.data.html">scikit-image data</a>。可视化使用 D3.js，推理使用 ONNX Runtime Web。流动线段示意信息传递方向，不代表权重大小或实测速度。播放时按计算顺序展示已算好的结果。</p></dialog>
+<script src="d3.js"></script>
+<script src="ort.js"></script>
+<script src="data.js"></script>
+<script src="architecture.js"></script>
+<script src="app.js"></script></body></html>
